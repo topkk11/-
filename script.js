@@ -4,11 +4,16 @@ class TodoApp {
         this.todos = JSON.parse(localStorage.getItem('todos')) || [];
         this.currentFilter = 'all';
         this.editingId = null;
+        this.countdownInterval = null;
+
+        // 检查是否需要复制昨天的未完成任务
+        this.checkAndCopyYesterdayTasks();
 
         this.initializeElements();
         this.setupEventListeners();
         this.render();
         this.updateStats();
+        this.startCountdown();
     }
 
     initializeElements() {
@@ -25,9 +30,12 @@ class TodoApp {
         this.pendingCountEl = document.getElementById('pendingCount');
         this.completedCountEl = document.getElementById('completedCount');
 
+        // 倒计时元素
+        this.countdownTimer = document.getElementById('countdownTimer');
+        this.countdownTime = document.getElementById('countdownTime');
+
         // 操作按钮
         this.clearCompletedBtn = document.getElementById('clearCompleted');
-        this.saveAllBtn = document.getElementById('saveAll');
 
         // 模态框元素
         this.editModal = document.getElementById('editModal');
@@ -52,7 +60,6 @@ class TodoApp {
         this.clearCompletedBtn.addEventListener('click', () => this.clearCompleted());
 
         // 保存清单
-        this.saveAllBtn.addEventListener('click', () => this.saveToLocalStorage());
 
         // 编辑模态框
         this.cancelEditBtn.addEventListener('click', () => this.closeEditModal());
@@ -69,6 +76,101 @@ class TodoApp {
         return Date.now().toString(36) + Math.random().toString(36).substr(2);
     }
 
+    // 获取YYYY-MM-DD格式的日期
+    getFormattedDate(date = new Date()) {
+        // 处理字符串日期
+        if (typeof date === 'string') {
+            date = new Date(date);
+        }
+        const year = date.getFullYear();
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const day = date.getDate().toString().padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // 获取任务的日期（优先使用date字段，否则使用createdAt）
+    getTodoDate(todo) {
+        if (todo.date) {
+            return todo.date;
+        }
+        // 从createdAt推断日期
+        if (todo.createdAt) {
+            return this.getFormattedDate(todo.createdAt);
+        }
+        // 默认返回今天
+        return this.getFormattedDate();
+    }
+
+    // 获取昨天的日期
+    getYesterdayDate() {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        return this.getFormattedDate(yesterday);
+    }
+
+    // 检查并复制昨天的未完成任务
+    checkAndCopyYesterdayTasks() {
+        const today = this.getFormattedDate();
+        const yesterday = this.getYesterdayDate();
+
+        // 数据迁移：为没有date字段的任务添加date字段
+        let needsSave = false;
+        this.todos.forEach(todo => {
+            if (!todo.date) {
+                todo.date = this.getTodoDate(todo);
+                needsSave = true;
+            }
+        });
+        if (needsSave) {
+            this.saveToLocalStorage();
+        }
+
+        // 获取上次处理日期
+        const lastProcessedDate = localStorage.getItem('lastProcessedDate');
+
+        // 如果今天已经处理过，直接返回
+        if (lastProcessedDate === today) {
+            return;
+        }
+
+        // 获取昨天的未完成任务
+        const yesterdayIncompleteTasks = this.todos.filter(todo =>
+            this.getTodoDate(todo) === yesterday && !todo.completed
+        );
+
+        if (yesterdayIncompleteTasks.length === 0) {
+            // 没有未完成的任务，直接更新处理日期
+            localStorage.setItem('lastProcessedDate', today);
+            return;
+        }
+
+        // 复制昨天的未完成任务到今天
+        let copiedCount = 0;
+        yesterdayIncompleteTasks.forEach(originalTodo => {
+            // 创建新任务（新ID，今天的日期）
+            const newTodo = {
+                id: this.generateId(),
+                text: originalTodo.text,
+                completed: false,
+                createdAt: new Date().toISOString(),
+                date: today,
+                copiedFrom: originalTodo.id // 记录是从哪个任务复制的
+            };
+
+            this.todos.unshift(newTodo);
+            copiedCount++;
+        });
+
+        // 保存并更新处理日期
+        this.saveToLocalStorage();
+        localStorage.setItem('lastProcessedDate', today);
+
+        // 显示通知
+        if (copiedCount > 0) {
+            this.showNotification(`已将${copiedCount}个昨天的未完成任务添加到今天`, 'info');
+        }
+    }
+
     // 添加待办事项
     addTodo() {
         const text = this.todoInput.value.trim();
@@ -81,7 +183,8 @@ class TodoApp {
             id: this.generateId(),
             text: text,
             completed: false,
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            date: this.getFormattedDate() // 添加日期字段
         };
 
         this.todos.unshift(todo);
@@ -288,6 +391,51 @@ class TodoApp {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // 启动倒计时
+    startCountdown() {
+        const updateCountdown = () => {
+            const now = new Date();
+            const endOfDay = new Date();
+            endOfDay.setHours(23, 59, 59, 999);
+
+            const diff = endOfDay - now;
+
+            if (diff <= 0) {
+                // 今天已结束
+                this.countdownTime.textContent = '00:00:00';
+                this.countdownTimer.className = 'countdown-timer urgent';
+                return;
+            }
+
+            // 计算小时、分钟、秒
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            // 格式化时间
+            const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            this.countdownTime.textContent = timeStr;
+
+            // 根据剩余时间更新样式
+            if (hours < 2) {
+                // 少于2小时：紧急红色
+                this.countdownTimer.className = 'countdown-timer urgent';
+            } else if (hours < 6) {
+                // 少于6小时：警告橙色
+                this.countdownTimer.className = 'countdown-timer warning';
+            } else {
+                // 充足时间：绿色
+                this.countdownTimer.className = 'countdown-timer';
+            }
+        };
+
+        // 初始更新
+        updateCountdown();
+
+        // 每秒更新一次
+        this.countdownInterval = setInterval(updateCountdown, 1000);
     }
 }
 

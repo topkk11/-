@@ -436,6 +436,71 @@ footer {
     gap: 8px;
 }
 
+/* 倒计时器 */
+.countdown-section {
+    margin-bottom: 25px;
+}
+
+.countdown-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #4CAF50, #8BC34A);
+    color: white;
+    font-size: 1.3rem;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.5s ease;
+    animation: pulse 2s infinite ease-in-out;
+}
+
+.countdown-timer.urgent {
+    background: linear-gradient(135deg, #F44336, #FF9800);
+    animation: pulse 0.5s infinite ease-in-out;
+}
+
+.countdown-timer.warning {
+    background: linear-gradient(135deg, #FF9800, #FFC107);
+    animation: pulse 1s infinite ease-in-out;
+}
+
+.countdown-timer i {
+    font-size: 1.5rem;
+}
+
+.countdown-text {
+    font-weight: 500;
+}
+
+.countdown-time {
+    font-family: 'Courier New', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
+    50% { transform: scale(1.02); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); }
+    100% { transform: scale(1); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
+}
+
+@media (max-width: 768px) {
+    .countdown-timer {
+        flex-direction: column;
+        gap: 8px;
+        padding: 15px;
+        font-size: 1.1rem;
+    }
+
+    .countdown-time {
+        font-size: 1.3rem;
+    }
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
     .container {

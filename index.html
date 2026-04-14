@@ -17,6 +17,13 @@
 
         <main>
             <div class="todo-app">
+                <div class="countdown-section">
+                    <div class="countdown-timer" id="countdownTimer">
+                        <i class="fas fa-clock"></i>
+                        <span class="countdown-text">今日剩余时间：</span>
+                        <span class="countdown-time" id="countdownTime">--:--:--</span>
+                    </div>
+                </div>
                 <div class="input-section">
                     <div class="input-group">
                         <input type="text" id="todoInput" placeholder="添加新的待办事项..." autocomplete="off">
@@ -58,9 +65,6 @@
                 <div class="actions">
                     <button id="clearCompleted" class="btn-secondary">
                         <i class="fas fa-trash-alt"></i> 清除已完成
-                    </button>
-                    <button id="saveAll" class="btn-success">
-                        <i class="fas fa-save"></i> 保存清单
                     </button>
                 </div>
             </div>
