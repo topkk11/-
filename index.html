@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办事项清单</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-tasks"></i> 我的待办事项</h1>
+            <p class="subtitle">记录您的任务，提高工作效率</p>
+        </header>
+
+        <main>
+            <div class="todo-app">
+                <div class="input-section">
+                    <div class="input-group">
+                        <input type="text" id="todoInput" placeholder="添加新的待办事项..." autocomplete="off">
+                        <button id="addBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> 添加
+                        </button>
+                    </div>
+                    <div class="filters">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="pending">待完成</button>
+                        <button class="filter-btn" data-filter="completed">已完成</button>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-label">总计:</span>
+                        <span id="totalCount" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">待完成:</span>
+                        <span id="pendingCount" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">已完成:</span>
+                        <span id="completedCount" class="stat-value">0</span>
+                    </div>
+                </div>
+
+                <div class="todo-list" id="todoList">
+                    <!-- 待办事项将在这里动态生成 -->
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>暂无待办事项</h3>
+                        <p>添加您的第一个任务开始吧！</p>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="clearCompleted" class="btn-secondary">
+                        <i class="fas fa-trash-alt"></i> 清除已完成
+                    </button>
+                    <button id="saveAll" class="btn-success">
+                        <i class="fas fa-save"></i> 保存清单
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>待办事项清单</p>
+            <p class="hint"><i class="fas fa-lightbulb"></i> 提示：点击任务文本可以编辑，双击任务标记为完成/未完成</p>
+        </footer>
+    </div>
+
+    <!-- 编辑模态框 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-edit"></i> 编辑待办事项</h3>
+            <input type="text" id="editInput" placeholder="编辑任务内容...">
+            <div class="modal-actions">
+                <button id="cancelEdit" class="btn-secondary">取消</button>
+                <button id="saveEdit" class="btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
